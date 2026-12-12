@@ -52,3 +52,17 @@ python -m pytest tests -q
 - `reports/figures/` rapor görselleri
 
 Haftalık plan `ROADMAP.md`, yapılanlar `yapilanlar.md` içinde.
+
+## Caltech test karşılaştırması
+
+Ham ACN dosyaları yerindeyken repo kökünden:
+
+```bash
+python -m src.evaluate_caltech
+```
+
+Random Forest eşiği yalnız doğrulama bölümündeki F1 ile belirlenir. Testte
+önceki saat tahminiyle aynı satırlarda karşılaştırılır. CSV çıktısı
+`reports/caltech_test_metrics.csv`: tüm test, ilk 168 saat ve kalan saatler.
+İlk 168 saatin haftalık geçmişi yetersiz kapsama döneminden gelir; bu bölümün
+sonucu ayrıca gösterilir. Testte eşik veya model ayarı yapılmaz.
