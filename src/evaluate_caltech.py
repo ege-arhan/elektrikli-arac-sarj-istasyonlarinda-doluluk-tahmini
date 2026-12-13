@@ -12,6 +12,11 @@ from src.load_data import build_occupancy_matrix, load_caltech_sessions
 from src.split import TEST_START, assign_split
 
 
+# 03_kapsama_2020: ilk Kasim baglantisi 21:37:02 UTC.
+# Mevcut doluluk tanimi baglanti zamanini bir sonraki saate yuvarlar.
+FIRST_RECORDED_HOUR = pd.Timestamp("2020-11-18 22:00", tz="UTC")
+
+
 FEATURES = [
     "prev_hour", "prev_day", "prev_week", "mean_6h", "mean_24h",
     "hour_local", "day_of_week_local", "is_weekend_local",
@@ -45,6 +50,7 @@ def score_rows(frame, groups, predictions):
                 "accuracy": ratio(tp + tn, len(y)),
                 "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
                 "f1": ratio(2 * tp, 2 * tp + fp + fn),
+                "false_free_rate": fn / (tn + fn) if tn + fn else None,
                 "tn": tn, "fp": fp, "fn": fn, "tp": tp,
             })
     return pd.DataFrame(rows)
@@ -67,8 +73,12 @@ def evaluate(table, *, n_jobs=2):
         forest.predict_proba(test[FEATURES])[:, 1] >= threshold, index=test.index,
     )
     warmup = test["hour_utc"] < TEST_START + pd.Timedelta(hours=MAX_LAG)
-    groups = {"test_all": test["split"].eq("test"), "test_gap_history": warmup,
-              "test_full_history": ~warmup}
+    groups = {
+        "test_all": test["split"].eq("test"),
+        "test_first_168h": warmup,
+        "test_after_first_168h": ~warmup,
+        "test_after_records_resume": test["hour_utc"].ge(FIRST_RECORDED_HOUR),
+    }
     return threshold, score_rows(test, groups, {
         "prev_hour": test["prev_hour"], "random_forest": forest_test,
     })
@@ -85,6 +95,7 @@ def main():
     table = build_model_table(occupancy)
     table["split"] = table["hour_utc"].map(assign_split(occupancy.index))
     threshold, report = evaluate(table, n_jobs=args.jobs)
+    report["rf_validation_threshold"] = threshold
     args.out.parent.mkdir(parents=True, exist_ok=True)
     report.to_csv(args.out, index=False)
     print(f"RF dogrulama esigi: {threshold:.6f}")

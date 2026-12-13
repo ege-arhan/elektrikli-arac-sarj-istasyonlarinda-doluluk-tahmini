@@ -63,6 +63,18 @@ python -m src.evaluate_caltech
 
 Random Forest eşiği yalnız doğrulama bölümündeki F1 ile belirlenir. Testte
 önceki saat tahminiyle aynı satırlarda karşılaştırılır. CSV çıktısı
-`reports/caltech_test_metrics.csv`: tüm test, ilk 168 saat ve kalan saatler.
-İlk 168 saatin haftalık geçmişi yetersiz kapsama döneminden gelir; bu bölümün
-sonucu ayrıca gösterilir. Testte eşik veya model ayarı yapılmaz.
+`reports/caltech_test_metrics.csv`; eşik ve hata sayıları da CSV'ye yazılır.
+
+- `test_all`: birincil sonuç, 1 Kasım'dan başlayan tam kronolojik test.
+- `test_first_168h` ve `test_after_first_168h`: haftalık geçmişin
+  test öncesindeki yetersiz gözlem dönemine dayanıp dayanmadığını ayırır.
+- `test_after_records_resume`: 18 Kasım 2020 22.00 UTC'den itibaren
+  ayrı bir duyarlılık kontrolü. `03_kapsama_2020.ipynb` ilk Kasım kaydını
+  21.37 UTC'de gösterir; saatlik etiketleme bağlantıyı yukarı yuvarlar.
+  İlk 430 saatte kayıtlı doluluk görünmemesi istasyonların gerçekten boş
+  olduğunu kanıtlamaz. Bu kesit birincil testin yerini almaz.
+
+Tüm kesitlerde aynı model ve doğrulama eşiği kullanılır. `false_free_rate`,
+modelin boş dediği satırlar arasında kayıtlı doluluk çıkanların oranıdır
+(`FN / (TN + FN)`); hiç boş tahmini yoksa CSV alanı boştur. Dolu
+örneklerin kaçırılma oranı (`1 - recall`) farklı bir soruyu yanıtlar.
