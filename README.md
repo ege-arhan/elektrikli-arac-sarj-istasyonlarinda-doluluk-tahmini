@@ -78,3 +78,7 @@ Tüm kesitlerde aynı model ve doğrulama eşiği kullanılır. `false_free_rate
 modelin boş dediği satırlar arasında kayıtlı doluluk çıkanların oranıdır
 (`FN / (TN + FN)`); hiç boş tahmini yoksa CSV alanı boştur. Dolu
 örneklerin kaçırılma oranı (`1 - recall`) farklı bir soruyu yanıtlar.
+
+Kayıtlı dolu örnek olmayan kesitlerde dolu sınıfı recall ve F1, CSV’de
+boş (terminalde N/A) bırakılır. Dolu örnek olup hiçbirini yakalayamayan
+modelin recall değeri ise gerçekten sıfırdır.

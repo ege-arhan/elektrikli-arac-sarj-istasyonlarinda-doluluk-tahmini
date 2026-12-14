@@ -1,3 +1,5 @@
+from io import StringIO
+
 import pandas as pd
 import pytest
 
@@ -30,6 +32,28 @@ def test_false_free_rate_uses_predicted_free_as_denominator():
     assert scores.loc["mixed", "recall"] == 0.5
     assert scores.loc["mixed", "false_free_rate"] == pytest.approx(1 / 3)
     assert pd.isna(scores.loc["never_free", "false_free_rate"])
+
+
+def test_occupied_metrics_distinguish_no_positive_labels_from_missed_labels():
+    frame = pd.DataFrame({"occupied": [0, 0, 1]})
+    groups = {"no_positive": frame.index < 2, "all": frame.index >= 0}
+    predictions = {"never_occupied": pd.Series([0, 0, 0]), "false_alarm": pd.Series([1, 0, 0])}
+    report = score_rows(frame, groups, predictions)
+    scores = report.set_index(["group", "model"])
+
+    for model in predictions:
+        gap = scores.loc[("no_positive", model)]
+        assert gap.occupied == 0
+        assert pd.isna(gap.recall)
+        assert pd.isna(gap.f1)
+        assert gap.false_free_rate == 0
+        assert scores.loc[("all", model), "recall"] == 0
+        assert scores.loc[("all", model), "f1"] == 0
+    assert scores.loc[("no_positive", "false_alarm"), "fp"] == 1
+
+    # Disariya yazilan rapor da olculemeyen degeri bos tutar.
+    exported = pd.read_csv(StringIO(report.to_csv(index=False)))
+    assert exported.loc[exported.group.eq("no_positive"), ["recall", "f1"]].isna().all().all()
 
 
 def test_evaluate_splits_gap_history_without_dropping_rows():

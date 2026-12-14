@@ -45,11 +45,14 @@ def score_rows(frame, groups, predictions):
             continue
         for model, pred in predictions.items():
             tn, fp, fn, tp = map(int, confusion_matrix(y, pred.loc[mask], labels=[0, 1]).ravel())
+            occupied = tp + fn
             rows.append({
-                "group": group, "model": model, "rows": len(y), "occupied": tp + fn,
+                "group": group, "model": model, "rows": len(y), "occupied": occupied,
                 "accuracy": ratio(tp + tn, len(y)),
-                "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
-                "f1": ratio(2 * tp, 2 * tp + fp + fn),
+                "precision": ratio(tp, tp + fp),
+                "recall": tp / occupied if occupied else None,
+                # Dolu ornek yoksa F1 bu kesitte dolu sinifi kiyaslamasi degil.
+                "f1": 2 * tp / (2 * tp + fp + fn) if occupied else None,
                 "false_free_rate": fn / (tn + fn) if tn + fn else None,
                 "tn": tn, "fp": fp, "fn": fn, "tp": tp,
             })
@@ -99,7 +102,7 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     report.to_csv(args.out, index=False)
     print(f"RF dogrulama esigi: {threshold:.6f}")
-    print(report.round(4).to_string(index=False))
+    print(report.round(4).to_string(index=False, na_rep="N/A"))
     print(f"Sonuclar: {args.out}")
 
 
