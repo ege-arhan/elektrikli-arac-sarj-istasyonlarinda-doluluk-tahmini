@@ -67,9 +67,13 @@ def test_evaluate_splits_gap_history_without_dropping_rows():
     threshold, metrics = evaluate(table, n_jobs=1)
     by_group = metrics.pivot(index="group", columns="model", values="rows")
     assert FIRST_RECORDED_HOUR == TEST_START + pd.Timedelta(hours=430)
-    assert by_group.loc["test_all"].tolist() == [6, 6]
-    assert by_group.loc["test_first_168h"].tolist() == [2, 2]
-    assert by_group.loc["test_after_first_168h"].tolist() == [4, 4]
-    assert by_group.loc["test_after_records_resume"].tolist() == [2, 2]
+    assert by_group.loc["test_all"].tolist() == [6, 6, 6]
+    assert by_group.loc["test_first_168h"].tolist() == [2, 2, 2]
+    assert by_group.loc["test_after_first_168h"].tolist() == [4, 4, 4]
+    assert by_group.loc["test_after_records_resume"].tolist() == [2, 2, 2]
+    baseline = metrics.set_index(["group", "model"]).loc[("test_all", "always_free")]
+    assert (baseline.tn, baseline.fp, baseline.fn, baseline.tp) == (3, 0, 3, 0)
+    assert baseline.recall == baseline.f1 == 0
+    assert baseline.false_free_rate == 0.5
     table.loc[table["split"].eq("test"), "occupied"] ^= 1
     assert evaluate(table, n_jobs=1)[0] == threshold

@@ -62,7 +62,9 @@ python -m src.evaluate_caltech
 ```
 
 Random Forest eşiği yalnız doğrulama bölümündeki F1 ile belirlenir. Testte
-önceki saat tahminiyle aynı satırlarda karşılaştırılır. CSV çıktısı
+önceki saat tahmini ve her zaman boş diyen basit referans modeliyle aynı
+satırlarda karşılaştırılır. Her zaman boş tahmini yüksek accuracy verebilir;
+bu yüzden dolu sınıfının recall ve F1 değerlerini ayrıca okuyun. CSV çıktısı
 `reports/caltech_test_metrics.csv`; eşik ve hata sayıları da CSV'ye yazılır.
 
 - `test_all`: birincil sonuç, 1 Kasım'dan başlayan tam kronolojik test.

@@ -1,4 +1,4 @@
-"""Caltech icin kronolojik test: onceki saat ve random forest."""
+"""Caltech icin kronolojik test: hep bos, onceki saat ve random forest."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -83,7 +83,9 @@ def evaluate(table, *, n_jobs=2):
         "test_after_records_resume": test["hour_utc"].ge(FIRST_RECORDED_HOUR),
     }
     return threshold, score_rows(test, groups, {
-        "prev_hour": test["prev_hour"], "random_forest": forest_test,
+        "always_free": pd.Series(0, index=test.index),
+        "prev_hour": test["prev_hour"],
+        "random_forest": forest_test,
     })
 
 
