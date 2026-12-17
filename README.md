@@ -55,6 +55,8 @@ Haftalık plan `ROADMAP.md`, yapılanlar `yapilanlar.md` içinde.
 
 ## Caltech test karşılaştırması
 
+[17 Aralık 2026: gerçek test sonuçları, hata sayıları ve yeniden çalıştırma](reports/caltech-faz2-sonuclari.md).
+
 Ham ACN dosyaları yerindeyken repo kökünden:
 
 ```bash
