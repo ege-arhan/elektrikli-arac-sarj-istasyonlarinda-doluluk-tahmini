@@ -3,13 +3,19 @@
 **Koşu:** 17 Aralık 2026. **Değerlendirme kodu:** [`fb316ad`](https://github.com/ege-arhan/elektrikli-arac-sarj-istasyonlarinda-doluluk-tahmini/commit/fb316ad5d0f93a69727be6e25771c9a47a8b060b).  
 **Veri:** [Caltech ACN-Data](https://ev.caltech.edu/dataset), 2018 II. çeyrek–2021 III. çeyrek, 14 dosya, 31.424 benzersiz oturum ve 55 bağlantı noktası. Ham veri depoda yer almıyor. Çeyrek başına beklenen kayıt sayıları [yükleyicide](../src/load_data.py) ve [indirme notlarında](../yapilanlar.md).
 
-Bir satır, bir bağlantı noktasının hedef saat başındaki **kayıtlı** doluluğu. Önceki saat yöntemi son gözlenen saat durumunu sonraki saate taşır. Random Forest eşiği (`0,426213`) yalnız doğrulama setinde dolu sınıfı F1 ile seçildi. Üç yöntem aynı test satırlarında ölçüldü.
+Bir satır, bir bağlantı noktasının hedef saat başındaki **kayıtlı** doluluğu. Önceki saat yöntemi son gözlenen saat durumunu sonraki saate taşır. Random Forest eşiği (`0,426213`) yalnız doğrulama setinde dolu sınıfı F1 ile seçildi. Üç yöntem aynı test satırlarında ölçüldü. Bu koşuda Random Forest hava durumu verisi kullanmadı.
 
-| Bölüm | Başlangıç (UTC) | Bitiş (UTC, dahil) |
-|---|---|---|
-| Eğitim | 1 Mayıs 2018 00.00 | 30 Eylül 2019 23.00 |
-| Doğrulama | 1 Ekim 2019 00.00 | 29 Şubat 2020 23.00 |
-| Test | 1 Kasım 2020 00.00 | 14 Eylül 2021 23.00 |
+## Yapılandırılan sınırlar ve kullanılan saatler
+
+Tüm tarihler UTC, sınırlar dahil.
+
+| Bölüm | Yapılandırılan başlangıç | Yapılandırılan bitiş | Değerlendirme tablosundaki ilk saat | Değerlendirme tablosundaki son saat |
+|---|---|---|---|---|
+| Eğitim | 1 Mayıs 2018 00.00 | 30 Eylül 2019 23.00 | 2 Mayıs 2018 11.00 | 30 Eylül 2019 23.00 |
+| Doğrulama | 1 Ekim 2019 00.00 | 29 Şubat 2020 23.00 | 1 Ekim 2019 00.00 | 29 Şubat 2020 23.00 |
+| Test | 1 Kasım 2020 00.00 | 14 Eylül 2021 23.00 | 1 Kasım 2020 00.00 | 14 Eylül 2021 03.00 |
+
+Eğitimde, önceki 168 saatlik geçmişi olmayan ilk satırlar kullanılmadı. Doluluk matrisi testin son günü 03.00'te bittiği için tablodaki 23.00 üst sınırına kadar yapay satır eklenmedi. Puanlanan test, 7.612 saat × 55 bağlantı noktası = 418.660 satır.
 
 ## Birincil sonuç: tam test
 
@@ -29,13 +35,13 @@ Bir satır, bir bağlantı noktasının hedef saat başındaki **kayıtlı** dol
 
 “Boş denip dolu çıkan” = FN / (TN + FN), yani modelin **boş dediği** satırlardaki hata oranı; dolu örneklerin kaçırılma oranıyla (1 − recall) aynı değil. “Hep boş” hiçbir dolu tahmini yapmadığı için kesinlik, kodun sıfıra bölme kuralıyla %0 gösterilir.
 
-**Yorum:** Random Forest, önceki saate göre 53 ek dolu örnek yakaladı; bunun karşılığında 90 ek yanlış dolu alarmı verdi. F1 farkı yuvarlanmış değerlerle 0,01 yüzde puanı; belirgin üstünlük göstermiyor. Hep boş referansı %97,62 doğru görünse de hiçbir dolu örnek yakalamadı.
+**Yorum:** Random Forest, önceki saate göre dolu örnekleri toplamda 53 daha az kaçırdı ve 90 daha fazla yanlış dolu alarmı verdi. F1 farkı yuvarlanmış değerlerle 0,01 yüzde puanı; belirgin üstünlük göstermiyor. Hep boş referansı %97,62 doğru görünse de hiçbir dolu örnek yakalamadı.
 
 ## Kapsama ve sınırlar
 
 - Testin ilk 168 saatinde 9.240 satır var, kayıtlı dolu örnek yok; dolu sınıfı recall ve F1 ölçülemez. Kayıt olmaması gerçek boşluk kanıtı değil.
 - İlk gözlenen dolu saat olan 18 Kasım 2020 22.00 UTC'den başlayan duyarlılık kesiti 395.010 satır. İki yöntemde de FP, FN ve TP sayıları tam testle aynı; ana sonuç bu kesitle değiştirilmedi.
-- Bu, tarihsel kayıtlarla tek sahada yapılan çevrimdışı bir sınama; canlı veri gecikmesi ve başka sahalara genelleme ölçülmedi. Gerçek kullanımda önceki saat bilgisinin zamanında alınması gerekir.
+- Bu, tarihsel kayıtlarla tek sahada yapılan kronolojik çevrimdışı bir kıyas. Test aralığı önceki keşiflerle kısmen örtüşüyor; bağımsız dış doğrulama, canlı veri gecikmesi ve başka sahalara genelleme ölçülmedi. Gerçek kullanımda önceki saat bilgisinin zamanında alınması gerekir.
 
 ## Yeniden çalıştırma
 
