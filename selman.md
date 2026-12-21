@@ -1,3 +1,5 @@
+> **Faz 1 arşivi.** Bu notlar ilk aşamadaki kararları yansıtır. Son yöntemler, veri gereksinimleri ve çıktılar için [Faz 2](README.md) ve [deney ayrıntıları](src/faz2/TEKNIK.md) geçerlidir.
+
 ilk iş egenin notebookta çıkardığı oturum tablosunu ve saatlik doluluk matrisini bağımsız olarak kontrol etmek 31424 oturum ve 55 nokta sayısını kendi okumanla tekrar bulmak birkaç oturumu ham json ile elle karşılaştırıp dolu saatlerin doğru yazıldığına bakmak
 
 her noktanın gözlenen ilk ve son kaydını ve uzun kayıt boşluklarını çıkarmak bunlar gerçek hizmet başlangıcı ve bitişini tek başına vermiyor kaynakta kurulum veya kapanış bilgisi varsa onu da kontrol etmek gerekiyor şu an kayıt olmayan hücreler 0 nokta o sırada çalışmıyor da olabilir dönemleri çıkarmadan veya ayrı işaretlemeden önce bu belirsizliği egeyle kararlaştırmak lazım

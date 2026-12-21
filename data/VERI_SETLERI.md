@@ -1,3 +1,5 @@
+> **Faz 1 arşivi.** Bu notlar ilk aşamadaki kararları yansıtır. Son yöntemler, veri gereksinimleri ve çıktılar için [Faz 2](../README.md) ve [deney ayrıntıları](../src/faz2/TEKNIK.md) geçerlidir.
+
 # Veri setleri
 
 Kontrol tarihi: 18 Ekim 2026. Satır sayıları başlık satırını içermiyor. Kaynaktaki boyutlarla yerelde saydığımız kayıtlar ayrı belirtiliyor; JSON alan sayısı, düzleştirilmiş bir tablonun sütun sayısıyla aynı olmayabilir.
@@ -122,7 +124,9 @@ Shenzhen'deki halka açık şarj altyapısının doluluk, şarj süresi, enerji 
 urbanev dosyaları data/raw/UrbanEVDataset altında yerelde var analiz notebooks/07_urbanev_eda.ipynb ön işleme notebooks/08_urbanev_on_isleme.ipynb
 saatlik occupancy tablosu 4344 x 275 eksik 0 ham istasyon dosyası 1682 ve her biri 52128 satır bu değerleri yerelde saydık
 ocak 2023 ün ikinci yarısından sonra ham busy alanında günlük eksik oran yaklaşık yüzde 10 dan 44 e çıkıyor
-yerel zone-information kapasite toplamı 23441 makaledeki filtrelenmiş kapsam 17532 fark henüz açıklanmadı
+
+**Faz 2 kontrolü.** 275 bölgenin her birinde zone-information kapasitesi ham istasyon envanterinin toplamına eşittir. Bu bölgelerde 1.587 istasyon ve 23.441 nokta vardır. Filtrelenmiş listede 1.362 istasyon ve 17.532 nokta kalır. Modelin paydası bölge envanteridir. [Kapasitesi aynı kalan 154 bölge ile kalan 121 bölgenin hata karşılaştırması](../reports/faz2/urban_capacity.json) ayrı verildi.
+
 indirdiğimiz kopyada hava durumu dosyası yok
 
 | Dosya/grup | Satır | Sütun | İçerik |

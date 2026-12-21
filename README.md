@@ -6,13 +6,13 @@ Ege Arhan Yıldızalkan ve Mahmud Selman Şahin
 
 [Final bildirisi](reports/final/Bildiri.pdf) · [Sunum](reports/final/Sunum.pdf) · [Word](reports/final/Bildiri.docx) · [PowerPoint ve konuşmacı notları](reports/final/Sunum.pptx) · [Yöntem ve parametreler](src/faz2/TEKNIK.md) · [Literatür](reports/literature/literatur.md)
 
-Bir saat sonraki doluluğu beş yöntemle tahmin ettik. Lojistik veya doğrusal regresyon, Random Forest, XGBoost, BiLSTM ve eşit ağırlıklı XGBoost–BiLSTM ortalamasını son saat ve son hafta kurallarıyla aynı satırlarda karşılaştırdık. Her veri kümesi için ayrı model eğitildi.
+Bir saat sonraki doluluğu beş yöntemle tahmin ettik. Lojistik veya doğrusal regresyon, Random Forest, XGBoost, BiLSTM ve eşit ağırlıklı XGBoost–BiLSTM ortalamasını son saat ve son hafta kurallarıyla aynı satırlarda karşılaştırdık. Her veri kümesinde dört model ayrı ayrı eğitildi. Beşinci yöntem iki modelin tahminlerini birleştirir ve ek eğitim gerektirmez.
 
 | Saatlik hedef | Test büyüklüğü | Son saat | Öğrenen yöntemlerden öne çıkan sonuç |
 |---|---:|---|---|
 | [Caltech bağlantı durumu](reports/faz2/acn.json) | 418.660 | F1 0,730405 | XGBoost F1 0,730378, hibrit Brier 0,01081 |
 | [Shenzhen bölge doluluk oranı](reports/faz2/urban.json) | 184.800 | MAE 0,01733 | Random Forest RMSE 0,03852 |
-| [Norveç lokasyon başına bağlı araç](reports/faz2/norway.json) | 7.320 | MAE 0,7545 | Doğrusal regresyon RMSE 1,3227 |
+| [Norveç lokasyon başına bağlı oturum](reports/faz2/norway.json) | 7.320 | MAE 0,7545 | Doğrusal regresyon RMSE 1,3227 |
 
 Caltech’te XGBoost 78 geçişi doğru tahmin etti, durumun sabit kaldığı 109 örnekte yeni hata yaptı. Son saate göre F1 farkının eşlenmiş %95 blok aralığı −0,00140 ile 0,00129 arasında. Son saatin Brier puanı 0,01286. Regresyonda son saat iki veri kümesinde en düşük MAE’yi sağladı. RMSE değerleri ise sırasıyla 0,04385 ve 1,5671 olduğu için büyük hatalara duyarlı bir uygulamada tablodaki öğrenen yöntemler tercih edilebilir.
 
@@ -20,7 +20,7 @@ Caltech’te XGBoost 78 geçişi doğru tahmin etti, durumun sabit kaldığı 10
 
 ## Çalıştırma
 
-Python 3.12 ve macOS üzerinde XGBoost için libomp gerekir. Aşağıdaki komutları proje kökünden çalıştırın. Birincil deney için internet bağlantısı gerekmez. Ham verinin konumu aşağıda belirtilmiştir.
+Python 3.12 kullanın. macOS üzerinde XGBoost için libomp gerekir (`brew install libomp`). Aşağıdaki komutları proje kökünden çalıştırın. Bağımlılıklar ve veriler indirildikten sonra birincil deney için internet bağlantısı gerekmez. Ham verinin konumu aşağıda belirtilmiştir.
 
 ```bash
 python3.12 -m venv .venv
@@ -28,7 +28,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-faz2.txt
 python -m pytest tests -q
 python -m src.faz2.train
-python -m src.verify_results
+python -m src.verify_results --check-raw
 python -m src.figures_faz2
 python -m src.faz2.demo --dataset acn
 python -m src.faz2.demo --dataset urban --row 87799
@@ -49,14 +49,16 @@ Kapsam sınırlıdır. Kayıt yokluğu fiziksel boşluğu kanıtlamaz. Test aral
 Ham veri repoda yok (`data/raw/` git dışı).
 
 - ACN-Data: [ev.caltech.edu/dataset](https://ev.caltech.edu/dataset) sayfasında Caltech seçip çeyrek çeyrek indiriyoruz (büyük aralıkta dosya yarıda kesiliyor). Dosyalar `data/raw/acn/caltech_2018_Q2.json` ... `caltech_2021_Q3.json`, toplam 14 dosya ve 31.424 oturum. Ayrıntı: `yapilanlar.md`.
-- Norveç: [doi.org/10.5281/zenodo.13896176](https://doi.org/10.5281/zenodo.13896176), dosyaları `data/raw/` altına koy.
-- UrbanEV: [doi.org/10.5061/dryad.np5hqc04z](https://doi.org/10.5061/dryad.np5hqc04z), `data/raw/UrbanEVDataset/` altına koy.
+- Norveç: [doi.org/10.5281/zenodo.13896176](https://doi.org/10.5281/zenodo.13896176), yalnızca gerçek ölçümleri içeren `data/raw/Dataset1_charging_reports.csv` dosyası gerekir.
+- UrbanEV: [doi.org/10.5061/dryad.np5hqc04z](https://doi.org/10.5061/dryad.np5hqc04z), sayı tabanlı sürümü açın. `data/raw/UrbanEVDataset/20220901-20230228_zone-cleaned-aggregated/` altında `zone-information.csv` ve `charge_1hour/{occupancy,e_price,s_price}.csv` bulunmalı. Saatlik doluluk sayısı bölge kapasitesine bir kez bölünür.
+
+İsteğe bağlı `python -m src.urban_capacity` komutu eğitimden sonra [iki envanteri ve hata duyarlılığını](reports/faz2/urban_capacity.json) karşılaştırır. `data/raw/UrbanEVDataset/` altında hem `20220901-20230228_station-raw/` hem de `20220901-20230228_zone-cleaned-aggregated/` klasöründe `station_information.csv` gerektirir. Bu iki ek dosya dahil 21 girdinin aynı sürümde olduğunu kontrol etmek için `shasum -a 256 -c src/faz2/VERI.sha256` çalıştırın. Arşiv biçimi veya satır sıralamasındaki değişiklik de özeti değiştirebilir.
 
 Veri setlerinin alanları, tarih aralıkları ve lisansları `data/VERI_SETLERI.md` içinde.
 
 ## Faz 1 keşif defterleri
 
-Eski defter ortamı için `requirements.txt` dosyasını ayrı bir sanal ortamda kullanın. Faz 2 deneylerinin kurulumu yukarıdadır.
+Eski defter ortamı için `requirements.txt` dosyasını ayrı bir sanal ortamda kullanın. Jupyter içinden bu ortamın çekirdeğini seçin. Gerekirse ortamı etkinleştirip `python -m ipykernel install --user --name ev-doluluk --display-name 'Python (EV Doluluk)'` ile kaydedin. Faz 2 deneylerinin kurulumu yukarıdadır.
 
 Notebook'lar sırayla:
 
@@ -69,11 +71,7 @@ Notebook'lar sırayla:
 7. `notebooks/07_urbanev_eda.ipynb` UrbanEV keşif analizi
 8. `notebooks/08_urbanev_on_isleme.ipynb` UrbanEV bölge tablosu ve bölme
 
-Testler:
-
-```bash
-python -m pytest tests -q
-```
+Tüm testler için Faz 2 ortamına dönün. Eski defterlerin gereksinim listesi PyTorch ve XGBoost içermez.
 
 ## Klasörler
 

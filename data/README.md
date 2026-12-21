@@ -1,3 +1,5 @@
+> **Faz 1 arşivi.** Bu notlar ilk aşamadaki kararları yansıtır. Son yöntemler, veri gereksinimleri ve çıktılar için [Faz 2](../README.md) ve [deney ayrıntıları](../src/faz2/TEKNIK.md) geçerlidir.
+
 verilerle ilgili güncel durum 18 ekim 2026
 
 caltech dosyaları data/raw/acn içinde 14 çeyrek dosyası ve toplam 31424 oturum var

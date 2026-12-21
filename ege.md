@@ -1,3 +1,5 @@
+> **Faz 1 arşivi.** Bu notlar ilk aşamadaki kararları yansıtır. Son yöntemler, veri gereksinimleri ve çıktılar için [Faz 2](README.md) ve [deney ayrıntıları](src/faz2/TEKNIK.md) geçerlidir.
+
 ilk iş notebooktaki okuma kısmını src/load_data.py içine almak 14 caltech json dosyasını okuyup oturum tablosunu döndüren bir fonksiyon olsun notebook da bunu çağırsın böylece selman ve sonraki modeller aynı tabloyu kullanır saatlik doluluk matrisini çıkaran kısım da ayrı bir fonksiyon olarak buraya gelebilir
 
 okuyucuya kalite kontrolleri eklemek gerekiyor şimdilik eksik tarih hatalı aralık ve tekrar eden oturuma bakıyoruz ama aynı noktada zamanı çakışan oturumlara hiç bakmadık matriste max ile üstünü örtüyoruz çakışan oturumları sayıp raporlamak ve ne yapacağımıza karar vermek lazım

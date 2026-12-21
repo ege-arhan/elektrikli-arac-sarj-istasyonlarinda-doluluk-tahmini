@@ -1,3 +1,5 @@
+> **Faz 1 arşivi.** Bu notlar ilk aşamadaki kararları yansıtır. Son yöntemler, veri gereksinimleri ve çıktılar için [Faz 2](README.md) ve [deney ayrıntıları](src/faz2/TEKNIK.md) geçerlidir.
+
 18 ekim 2026
 
 şu ana kadar caltech verisini indirip birleştirdim saatlik doluluk çıkardım ve ilk random forest denemesini yaptım
