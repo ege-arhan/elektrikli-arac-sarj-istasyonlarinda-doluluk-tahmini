@@ -65,3 +65,8 @@ logs/
 # Faz 2 yerel tahminler ve kişisel teslim dosyaları
 *.npz
 rapor/
+
+# Ek deney tabloları küçük ve özet niteliğinde, repoda kalsın
+!reports/faz2/rf_optimization.csv
+!reports/faz2/feature_importance.csv
+!reports/faz2/hourly_error_analysis.csv
