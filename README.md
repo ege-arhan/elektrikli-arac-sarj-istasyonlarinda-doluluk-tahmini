@@ -1,5 +1,7 @@
 # Elektrikli Araç Şarj İstasyonlarında Doluluk Tahmini
 
+**Araştırma sürümü** · [Üç panelde güncelleme ve eksik geçmiş deneyleri](reports/q1/README.md) · [Deney kodu](src/q1/)
+
 **Uygulamalı Yapay Zeka, Faz 2**
 
 Ege Arhan Yıldızalkan ve Mahmud Selman Şahin

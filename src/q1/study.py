@@ -27,12 +27,13 @@ def california(site):
     frame,_=f.palo_alto(Path('reports/research/palo.zip'))
     return f.panels(frame,'PA',[(site,f.utc('2020-03-01'),f.utc('2020-12-31 23:00'))],{})[0]
 
-def swiss(age_limit):
-    with np.load('data/raw/swiss/panel.npz') as z:
+def swiss(age_limit,year=2026):
+    suffix = "" if year==2026 else f"_{year}"
+    with np.load(f'data/raw/swiss/panel{suffix}.npz') as z:
         state=z['state'].astype(np.float32)
         state[~(z['age']<=age_limit)] = np.nan
         h=pd.to_datetime(z['hours'],unit='s',utc=True)
-    assert h.equals(pd.date_range('2026-01-01','2026-10-31 23:00',freq='h',tz='UTC'))
+    assert h.equals(pd.date_range(f'{year}-01-01',f'{year}-10-31 23:00',freq='h',tz='UTC'))
     # Wall clock for features only. Durations are measured on the original UTC grid.
     tz=h.tz_convert('Europe/Zurich')
     data=pd.DataFrame(state)
@@ -40,7 +41,7 @@ def swiss(age_limit):
               for v in (tz.hour,tz.dayofweek,tz.dayofweek//5)]
     past=[data.shift(k).to_numpy() for k in (1,2,3,6,24,168)]
     means=[data.rolling(k,min_periods=1).mean().to_numpy() for k in (6,24,168,720)]
-    a=h.get_loc('2026-03-01 00:00')
+    a=h.get_loc(f'{year}-03-01 00:00')
     x=np.stack([state,*calendar,*past,*means],axis=-1).astype('f4')
     return f.Panel('swiss',h[a:-6],x[a:-6].reshape(-1,14),{60:state[a+1:-5].ravel()},means[-1][a:-6].ravel()>0)
 

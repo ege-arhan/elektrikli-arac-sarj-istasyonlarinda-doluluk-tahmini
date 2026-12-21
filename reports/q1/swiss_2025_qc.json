@@ -1,0 +1,111 @@
+{
+  "source": "SFOE ich-tanke-strom.ch",
+  "repository": "ebp-group/225469-BFE-Ladeinfrastruktur-Data",
+  "commit": "eb287de55135197c608b29f14d456ffcd00394c5",
+  "sha256": {
+    "snapshots_2025-01.parquet": "bf39a6fa3ae3a48b78706d624d9e5e77f64fc23ba6074da6e70e601f1ddbdd11",
+    "status_intervals_2025-01.parquet": "3841c8625f4e69865fca09bfed78fcd79b7589a0828befb0b3ba637ed1d8658d",
+    "snapshots_2025-02.parquet": "7a3cf213ef3f98c1b64d03ae3fab7848bb31ca194ffeece23375f04f8b7642a4",
+    "status_intervals_2025-02.parquet": "845216a6a0820aeffaf73d3adc1be97a58fee88a71c91acbe0166603c9022b55",
+    "snapshots_2025-03.parquet": "50b5273e66938f6d5eda1c5aa5392b70e6f952a19b481d5460ec1768d16c1bd0",
+    "status_intervals_2025-03.parquet": "66e658d06e4efe5c04987faaea16196e3d21c275815ec276b9afe240f1bf3fe5",
+    "snapshots_2025-04.parquet": "a3e396661d2a8d9d21b5326131f1f981b0256b1f9847d91887c523169129f4f4",
+    "status_intervals_2025-04.parquet": "257baccf7193b0344aa4eaac39b14b2985eeb5b0d251ae72e59d88bb13d2c95e",
+    "snapshots_2025-05.parquet": "110351fd33a95301d4e6574bd9326a7802b1194ec2e063f1bc92ad08326cd95c",
+    "status_intervals_2025-05.parquet": "ca2ba3059648fa242f5991287660e888dc086a0fd924941e4c850fbf1b330a3a",
+    "snapshots_2025-06.parquet": "1d5b3f582c64c278b835eb01c8dc40ff5d1ab519545a7d7d42d63f8db8aa846a",
+    "status_intervals_2025-06.parquet": "b3527ada1006820336ac74f3eaa11bba0bf1dcc6588866a1082f12d8d1b4fbe5",
+    "snapshots_2025-07.parquet": "234ce5e99651ae4cf15e91e71f60affeca4f81d52df61a6014f2676842ad9109",
+    "status_intervals_2025-07.parquet": "fb3e367b5002c6c05ff28ee3691fb7dde906c6739da07fc776b012dc798e516c",
+    "snapshots_2025-10.parquet": "a7f316624fd020dc6a8391cf2a6b87ed3a7a2a593f7a1afe3ea6c76e27fa005c",
+    "status_intervals_2025-10.parquet": "b1bec00f739a1b9aaef891dc3252dafc624ea55e4559909d1b2331d65059e97c"
+  },
+  "snapshots": 19857,
+  "first_snapshot": "2025-01-01 00:14:33+00:00",
+  "last_snapshot": "2025-10-31 23:49:10+00:00",
+  "jan_feb_seen": 18275,
+  "jan_feb_eligible": 14104,
+  "sampled": 256,
+  "missing_snapshots": 1,
+  "stale_hours": 1873,
+  "monthly": {
+    "2025-01": {
+      "stale_or_no_snapshot": 256,
+      "no_interval": 388,
+      "Available": 171174,
+      "Occupied": 15813,
+      "Unknown": 1512,
+      "OutOfService": 1318,
+      "Reserved": 3
+    },
+    "2025-02": {
+      "no_interval": 144,
+      "Available": 152138,
+      "Occupied": 16339,
+      "Unknown": 1904,
+      "OutOfService": 1501,
+      "Reserved": 6
+    },
+    "2025-03": {
+      "no_interval": 206,
+      "Available": 162370,
+      "Occupied": 18353,
+      "Unknown": 6788,
+      "OutOfService": 2743,
+      "Reserved": 4
+    },
+    "2025-04": {
+      "no_interval": 1317,
+      "Available": 149610,
+      "Occupied": 15057,
+      "Unknown": 15527,
+      "OutOfService": 2803,
+      "Reserved": 6
+    },
+    "2025-05": {
+      "no_interval": 6899,
+      "Available": 160362,
+      "Occupied": 16229,
+      "Unknown": 1762,
+      "OutOfService": 5205,
+      "Reserved": 7
+    },
+    "2025-06": {
+      "stale_or_no_snapshot": 256,
+      "no_interval": 23921,
+      "Available": 130994,
+      "Occupied": 14545,
+      "Unknown": 12334,
+      "OutOfService": 2265,
+      "Reserved": 5
+    },
+    "2025-07": {
+      "stale_or_no_snapshot": 9728,
+      "no_interval": 29692,
+      "Available": 125849,
+      "Occupied": 16804,
+      "Unknown": 5388,
+      "OutOfService": 3001,
+      "Reserved": 2
+    },
+    "2025-08": {
+      "no_archive": 190464
+    },
+    "2025-09": {
+      "no_archive": 184320
+    },
+    "2025-10": {
+      "stale_or_no_snapshot": 94720,
+      "no_interval": 31909,
+      "Available": 33914,
+      "Occupied": 5253,
+      "Unknown": 2824,
+      "OutOfService": 21841,
+      "Reserved": 3
+    }
+  },
+  "valid": 1204804,
+  "occupied": 118393,
+  "n_hours": 7296,
+  "roster_sha256": "783d595f71e4cf8e2675f9e25a82d5a378c3f984078d3666f7f2b94655b7153e"
+}

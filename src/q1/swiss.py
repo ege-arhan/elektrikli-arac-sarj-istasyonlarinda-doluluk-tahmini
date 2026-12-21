@@ -120,31 +120,36 @@ def main():
     parser.add_argument(
         "--download", action="store_true", help="Fetch missing source files"
     )
+    parser.add_argument('--year',type=int,choices=[2025,2026],default=2026)
     args = parser.parse_args()
+    months = [m.replace('2026',str(args.year)) for m in MONTHS]
+    suffix = '' if args.year == 2026 else '_2025'
     RAW.mkdir(exist_ok=True, parents=True)
     OUT.mkdir(exist_ok=True, parents=True)
+    # These two months have neither snapshot nor interval files at COMMIT.
+    absent = {"2025-08", "2025-09"}
     files = [
         RAW / f"{name}_{m}.parquet"
-        for m in MONTHS
+        for m in months if m not in absent
         for name in ("snapshots", "status_intervals")
     ]
     if not args.download and not all(p.is_file() for p in files):
         raise FileNotFoundError("Use --download to acquire the study inputs")
     with ThreadPoolExecutor(4) as pool:
         hashes = dict(zip([f.name for f in files], pool.map(obtain, files)))
-    manifest = OUT / "swiss_qc.json"
+    manifest = OUT / f"swiss{suffix}_qc.json"
     if manifest.exists() and hashes != json.loads(manifest.read_text())["sha256"]:
         raise ValueError("Swiss inputs do not match archived checksums")
     snapshots = pd.concat(
         [pd.read_parquet(f, filters=[("source", "=", "oicp")]) for f in files[::2]]
     )
     hours = pd.date_range(
-        "2026-01-01", "2026-11-01", freq="h", inclusive="left", tz="UTC"
+        f"{args.year}-01-01", f"{args.year}-11-01", freq="h", inclusive="left", tz="UTC"
     )
     ticks = hours.as_unit("s").asi8
     age = ages(ticks, seconds(snapshots.observed_at))
     first = hours.month <= 2
-    history = pd.concat([read_month(m) for m in MONTHS[:2]])
+    history = pd.concat([read_month(m) for m in months[:2]])
     all_ports = pd.Index(history.evse_id.unique())
     states, _ = raster(history, ticks[first], age[first], all_ports)
     counts = pd.Series(np.isfinite(states).sum(axis=0), index=all_ports)
@@ -169,8 +174,12 @@ def main():
         "monthly": {},
     }
     parts = []
-    for i, m in enumerate(MONTHS, 1):
+    for i, m in enumerate(months, 1):
         idx = hours.month == i
+        if m in absent:
+            parts.append(np.full((int(idx.sum()), len(ports)), np.nan, dtype="float32"))
+            report["monthly"][m] = {"no_archive": int(idx.sum()) * len(ports)}
+            continue
         data = read_month(m)
         if (
             seconds(data.valid_from).min() < ticks[idx][0]
@@ -188,7 +197,7 @@ def main():
         n_hours=len(hours),
         roster_sha256=sha256("\n".join(ports).encode()).hexdigest(),
     )
-    np.savez_compressed(RAW / "panel.npz", state=state, age=age, hours=ticks)
+    np.savez_compressed(RAW / f"panel{suffix}.npz", state=state, age=age, hours=ticks)
     manifest.write_text(json.dumps(report, indent=2) + "\n")
     print(
         state.shape,
