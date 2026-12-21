@@ -1,0 +1,12 @@
+{
+  "sessions": 19610,
+  "offline": 1,
+  "discordant": 5,
+  "union": 5,
+  "within_minute_of_day_multiple": 4,
+  "overlap_target": 446,
+  "dropped": 2606,
+  "dropped_positives": 516,
+  "marked_after_last_target": 2,
+  "first_flag": "2020-09-05 17:31:00+00:00"
+}

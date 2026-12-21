@@ -1,0 +1,131 @@
+{
+  "source": "SFOE ich-tanke-strom.ch",
+  "repository": "ebp-group/225469-BFE-Ladeinfrastruktur-Data",
+  "commit": "eb287de55135197c608b29f14d456ffcd00394c5",
+  "sha256": {
+    "snapshots_2026-01.parquet": "f908bab926d3fb5fa9989a84a4ef71b461426558c1fcdd74fcfec422d9f2ab49",
+    "status_intervals_2026-01.parquet": "85e7dd634d039d08f14d010745b03a9b109f4ec14b7e807b834c25b4e75c4754",
+    "snapshots_2026-02.parquet": "7e19793708908c3b6f25d6f937557c9a80bfff116c2b42a5429285658d7e0631",
+    "status_intervals_2026-02.parquet": "848e1cec1857c155e71c259f3ea0a24b31bc16b3fbb189972ef7348084de7c52",
+    "snapshots_2026-03.parquet": "4f25b251c413c1e6e9ca9aea72ccf576dd752283247537a66d07c5958913daba",
+    "status_intervals_2026-03.parquet": "1ac8b0324e2e374f6417fbad8823b536062d03cebd774c5f06ff5ffe2be99f46",
+    "snapshots_2026-04.parquet": "f17c455094984b0d7bc208b19337fb488f0785eafdd9606a9c6d5b9de1f0868c",
+    "status_intervals_2026-04.parquet": "8807d64ff0d05e12cb12001a2274fb9805103307523d02bea269c27071c56041",
+    "snapshots_2026-05.parquet": "a48e5e08bd1a19b7c770432315082d78117928a89fe910837586afab2926a5c3",
+    "status_intervals_2026-05.parquet": "d9631842d4cf93c10d3e0c26548a7d2d05df104d53f810eea7b1b2c123f24231",
+    "snapshots_2026-06.parquet": "fe434375d3589deeb5e6f6dc1b0fdeb6a7837b7460311357e1b3714315b01c00",
+    "status_intervals_2026-06.parquet": "f8cbf95795b842322bfc7dea89302c5b386f90db0260a6fb5c930a67c09314c6",
+    "snapshots_2026-07.parquet": "a327afbbc955ac2eb1d7c2bee6dc3a922aabd1a4834bafde5d9c464644667c48",
+    "status_intervals_2026-07.parquet": "0e441695b52602b4f621910d4e27ba4082dd9231be636123b60b721a4b78f980",
+    "snapshots_2026-08.parquet": "e964759ec8708a834cfd49fec4d9e00a423fe2fed9529c814fb1dced8e1c498f",
+    "status_intervals_2026-08.parquet": "53f29dc0e342f017b8632f78afe53464c873aabb893464b371d9dacd0c0971a2",
+    "snapshots_2026-09.parquet": "a93978f07f739778d44ee05888fae32b0ed33d2ded1b4f2c4fc8684adb17e1ce",
+    "status_intervals_2026-09.parquet": "be37f41dfd66052a75182e7d3383496fed25f0a7117a44d3a1a0bb09daca100a",
+    "snapshots_2026-10.parquet": "b59db9fadbf67c61efa06692ee238c66172387f3d621cda1a166d03fc2bbbf99",
+    "status_intervals_2026-10.parquet": "7cf1c6b5f3625eff76a65b1ad8b104b088ebfbd18bd9784cc95b773cb01b27dc"
+  },
+  "snapshots": 17210,
+  "first_snapshot": "2026-01-01 00:11:10+00:00",
+  "last_snapshot": "2026-10-31 23:55:48+00:00",
+  "jan_feb_seen": 18312,
+  "jan_feb_eligible": 10594,
+  "sampled": 256,
+  "missing_snapshots": 1,
+  "stale_hours": 463,
+  "monthly": {
+    "2026-01": {
+      "stale_or_no_snapshot": 256,
+      "no_interval": 917,
+      "Available": 160142,
+      "Occupied": 23490,
+      "Unknown": 3860,
+      "OutOfService": 1785,
+      "Reserved": 14
+    },
+    "2026-02": {
+      "stale_or_no_snapshot": 1024,
+      "no_interval": 554,
+      "Available": 147196,
+      "Occupied": 20056,
+      "Unknown": 1535,
+      "OutOfService": 1662,
+      "Reserved": 5
+    },
+    "2026-03": {
+      "stale_or_no_snapshot": 768,
+      "no_interval": 3327,
+      "Available": 159285,
+      "Occupied": 21213,
+      "Unknown": 3042,
+      "OutOfService": 2821,
+      "Reserved": 8
+    },
+    "2026-04": {
+      "stale_or_no_snapshot": 5888,
+      "no_interval": 5738,
+      "Available": 147178,
+      "Occupied": 18408,
+      "Unknown": 3448,
+      "OutOfService": 3650,
+      "Reserved": 10
+    },
+    "2026-05": {
+      "stale_or_no_snapshot": 38400,
+      "no_interval": 4778,
+      "Available": 122173,
+      "Occupied": 16632,
+      "Unknown": 5476,
+      "OutOfService": 2999,
+      "Reserved": 6
+    },
+    "2026-06": {
+      "stale_or_no_snapshot": 31744,
+      "no_interval": 5679,
+      "Available": 115530,
+      "Occupied": 18058,
+      "Unknown": 9510,
+      "OutOfService": 3790,
+      "Reserved": 9
+    },
+    "2026-07": {
+      "stale_or_no_snapshot": 12032,
+      "no_interval": 8891,
+      "Available": 138668,
+      "Occupied": 14449,
+      "Unknown": 12554,
+      "OutOfService": 3865,
+      "Reserved": 5
+    },
+    "2026-08": {
+      "stale_or_no_snapshot": 25344,
+      "no_interval": 9247,
+      "Available": 129134,
+      "Occupied": 14937,
+      "Unknown": 8963,
+      "OutOfService": 2836,
+      "Reserved": 3
+    },
+    "2026-09": {
+      "stale_or_no_snapshot": 512,
+      "no_interval": 11175,
+      "Available": 141069,
+      "Occupied": 16512,
+      "Unknown": 9963,
+      "OutOfService": 5085,
+      "Reserved": 4
+    },
+    "2026-10": {
+      "stale_or_no_snapshot": 2816,
+      "no_interval": 13413,
+      "Available": 137674,
+      "Occupied": 15988,
+      "Unknown": 14420,
+      "OutOfService": 6146,
+      "Reserved": 7
+    }
+  },
+  "valid": 1577792,
+  "occupied": 179743,
+  "n_hours": 7296,
+  "roster_sha256": "9d38e75822a32179254fd0a6950468ba5e8072a9e0db869c1a3698af458d1ad0"
+}
