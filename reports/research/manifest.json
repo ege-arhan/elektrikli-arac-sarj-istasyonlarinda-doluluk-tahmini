@@ -1,0 +1,102 @@
+{
+  "seed": 213,
+  "reps": 5000,
+  "xgboost": "3.1.2",
+  "params": {
+    "n_estimators": 80,
+    "max_depth": 4,
+    "learning_rate": 0.1,
+    "min_child_weight": 10,
+    "tree_method": "hist",
+    "objective": "binary:logistic",
+    "n_jobs": 3,
+    "random_state": 213
+  },
+  "inputs": {
+    "caltech_2018_Q2.json": "d8bd2c0649bebe7ec025a55f021d4ee282d79b0998ab3c939d93f1da08a1339a",
+    "caltech_2018_Q3.json": "6d26e05a1a71bfd29d547f40ace559b9fdce73b29589eff07d91dcd1e2e73db0",
+    "caltech_2018_Q4.json": "7c79d0c218560476871ffaaeb37cd064e4145f8d343fce547714adf9d2513a32",
+    "caltech_2019_Q1.json": "a0fbea8b7d395719e926c44930c14fc14dd9a8e50854eb5ad2359e8f3edb2a5f",
+    "caltech_2019_Q2.json": "22422c5054232aebda435556d7d6af08b246ee5bb3dc47e8c69f45664ec28ea6",
+    "caltech_2019_Q3.json": "defdaf621b949e5d38ec28eb0b9ddb7cdefed46837d93e7bc774c634f55795fe",
+    "caltech_2019_Q4.json": "e8dfc9047d9d221e4057b52a440f220dce1aede6719903126e508088ea70172c",
+    "caltech_2020_Q1.json": "ce5c76990a6f5ac74f3b09ae2cebb6b05b5e896e2f3c35e3d2525be21132eee9",
+    "caltech_2020_Q2.json": "d89e9d7119a938811aec5b36d706bf396a349c63ca2c97b1faf39692fea0e3cc",
+    "caltech_2020_Q3.json": "1373c215dd4618ba3135bc9cf2187eb10665a53c3c835f8fead01d8047f16371",
+    "caltech_2020_Q4.json": "e6e018e88f07d9ea4192875e9c8ff6978062f0e384af41358e214597bb73b0d9",
+    "caltech_2021_Q1.json": "b9bcb24569429d5e28ffbdc7182339046c496430e3a86fd69d00b037b0f6ae93",
+    "caltech_2021_Q2.json": "2571dd65507de16e55ba375205c0ee5cc56f296acf76ce73439e450116f2da99",
+    "caltech_2021_Q3.json": "f4e683eccf036b009a4fda1c99204f6dea3a59abe6250efb65c498b96cb45b59",
+    "palo.zip": "8e6dbf9fee79cc9a5bc29c231acdeee4205259431e85d502661df79109b537d7"
+  },
+  "source_sha256": "866ca8157caf4fe222abb1ced3022d1c06f30fa3b8cce066f6da65f8c835091a",
+  "ACN": {
+    "rows": 31424,
+    "ports": 55,
+    "first": "2018-04-25 11:00:00+00:00",
+    "last": "2021-09-14 03:00:00+00:00",
+    "ports_seen_before_test": 54
+  },
+  "train": {
+    "first_origin": "2018-05-02 11:00:00+00:00",
+    "last_origin": "2019-09-30 17:00:00+00:00",
+    "hours": 12391,
+    "n": 681505,
+    "y_sum": {
+      "15": 139914,
+      "60": 140073,
+      "180": 140099,
+      "360": 140119
+    }
+  },
+  "validation": {
+    "first_origin": "2019-10-01 00:00:00+00:00",
+    "last_origin": "2020-02-29 17:00:00+00:00",
+    "hours": 3642,
+    "n": 200310,
+    "y_sum": {
+      "15": 22649,
+      "60": 22760,
+      "180": 22753,
+      "360": 22756
+    }
+  },
+  "caltech": {
+    "first_origin": "2020-11-01 00:00:00+00:00",
+    "last_origin": "2021-09-13 21:00:00+00:00",
+    "hours": 7606,
+    "n": 418330,
+    "y_sum": {
+      "15": 9841,
+      "60": 9950,
+      "180": 9974,
+      "360": 9984
+    }
+  },
+  "palo_qc": {
+    "raw_rows": 259415,
+    "nonpositive_rows_in_window": 0,
+    "valid_in_window": 20123,
+    "unseen_excluded": 513,
+    "overlaps": 2
+  },
+  "PaloAlto": {
+    "rows": 19610,
+    "ports": 53,
+    "first": "2019-12-31 18:00:00+00:00",
+    "last": "2021-01-05 05:00:00+00:00",
+    "ports_seen_before_test": 53
+  },
+  "palo": {
+    "first_origin": "2020-03-01 00:00:00+00:00",
+    "last_origin": "2020-12-31 17:00:00+00:00",
+    "hours": 7338,
+    "n": 388914,
+    "y_sum": {
+      "15": 25598,
+      "60": 25637,
+      "180": 25627,
+      "360": 25611
+    }
+  }
+}
