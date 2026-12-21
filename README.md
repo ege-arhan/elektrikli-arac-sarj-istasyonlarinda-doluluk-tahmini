@@ -42,6 +42,23 @@ Yalnız ACN verisi varsa eğitim komutuna `--datasets acn` ekleyin ve yalnız AC
 - İsteğe bağlı `python -m src.context_check` önceki saatin arşiv havasını [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) üzerinden indirir ve UrbanEV fiyatlarıyla ayrı ayrı [ek XGBoost sınaması](reports/faz2/context.json) yapar. Kullanılan hava kopyasının özeti kaydedilir. Sağlayıcı arşivi sonradan değişebilir.
 - [Araştırma eki](reports/research/README.md) dersin üç veri kümesinden ayrı bir protokoldür. Caltech ve Palo Alto için 15, 60, 180 ve 360 dakika ileri tahmin, koşullu olasılık, kapsama duyarlılığı ve eşlenmiş haftalık yeniden eğitim içerir. Bu deneyin Caltech test büyüklüğü 418.330’dur. Tüm ufuklar aynı bölmede kalmalıdır. Ham verisiz sayısal denetim için `python -m src.research.audit` çalışır.
 
+### Ek deneyler (Selman)
+
+Bu komutlar ana sonuçların üzerine yazmaz. Caltech ham verisi `data/raw/acn` altında olmalıdır. UrbanEV ve Norveç verisi notebook için gereklidir; notebook `requirements.txt` içindeki Jupyter ile çalışır.
+
+```bash
+python -m src.rf_optimization
+python -m src.feature_importance
+python -m src.error_analysis
+python -m pytest tests/test_additional_analysis.py -q
+jupyter execute --inplace notebooks/09_selman_veri_dogrulama.ipynb
+```
+
+- `src.rf_optimization`: n_estimators {50, 100, 150} × max_depth {8, 12} ızgarası; seçim doğrulama F1'iyle yapılır, yalnız seçilen ayar teste gider. Çıktı [rf_optimization.csv](reports/faz2/rf_optimization.csv).
+- `src.feature_importance`: Gini ve permutation önemi, özellik grupları dahil. Çıktı [feature_importance.csv](reports/faz2/feature_importance.csv).
+- `src.error_analysis`: saat ve gün türüne göre hata, doğru ve yanlış örnekler. Çıktılar [hourly_error_analysis.csv](reports/faz2/hourly_error_analysis.csv) ve [error_examples.tsv](reports/faz2/error_examples.tsv).
+- Akademik değerlendirme: [selman_ek_deneyler.md](reports/faz2/selman_ek_deneyler.md). Ek literatür: [selman_literatur.md](reports/literature/selman_literatur.md).
+
 Kapsam sınırlıdır. Kayıt yokluğu fiziksel boşluğu kanıtlamaz. Test aralığının bir kısmı önceki keşiflerde görüldü. UrbanEV sağlayıcısının temizleme işlemlerinin canlı kullanımda aynen yinelenebileceği doğrulanmadı. Tek koşu sonuçlarından eğitimler arası belirsizlik çıkarılamaz. Kodlama, kaynak incelemesi ve yazımda üretken yapay zekâ desteği kullanılmıştır.
 
 ## Veri
