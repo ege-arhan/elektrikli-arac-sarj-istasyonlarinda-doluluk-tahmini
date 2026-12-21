@@ -1,3 +1,13 @@
+## Faz 2 kapanışı, 21 Aralık 2026
+
+[Çalışan sürüm ve sonuçlar](README.md) ile [deney parametreleri](src/faz2/TEKNIK.md) güncel durumu gösterir. Aşağıdaki haftalık notlar başlangıç planıdır.
+
+- Üç görevde beş yöntem ve iki eğitimsiz referans tamamlandı. Faz 1 raporunda kararlaştırılan model sayısı korundu. CatBoost ve Optuna ana deneye alınmadı. Ayarlar sabit, eşik ve ağ turu doğrulamayla seçildi.
+- Hava ve fiyat ek sınamaları, hata görselleri, zaman ve nokta kesitleri, gerçek model demosu, IEEE bildirisi ve PowerPoint tamamlandı.
+- Ayrı araştırma protokolünde çok ufuklu dış sınama, aktif nokta maskesi, yerel olasılık güncellemesi ve eşlenmiş yeniden eğitim çalıştırıldı.
+
+## İlk plan ve geçmiş kayıtlar
+
 # proje yol haritası
 
 20 ekim 2026 durumu

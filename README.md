@@ -1,17 +1,48 @@
 # Elektrikli Araç Şarj İstasyonlarında Doluluk Tahmini
 
-Caltech ACN-Data ile bir şarj noktasının bir sonraki saat başında dolu mu boş mu olacağını tahmin ediyoruz. Norveç konut şarjı ve UrbanEV verileri ikinci ve üçüncü veri seti olarak inceleniyor.
+**Uygulamalı Yapay Zeka, Faz 2**
 
-Ekip: Ege Arhan Yıldızalkan, Mahmud Selman Şahin
+Ege Arhan Yıldızalkan ve Mahmud Selman Şahin
 
-## Kurulum
+[Final bildirisi](reports/final/Bildiri.pdf) · [Sunum](reports/final/Sunum.pdf) · [Word](reports/final/Bildiri.docx) · [PowerPoint ve konuşmacı notları](reports/final/Sunum.pptx) · [Yöntem ve parametreler](src/faz2/TEKNIK.md) · [Literatür](reports/literature/literatur.md)
+
+Bir saat sonraki doluluğu beş yöntemle tahmin ettik. Lojistik veya doğrusal regresyon, Random Forest, XGBoost, BiLSTM ve eşit ağırlıklı XGBoost–BiLSTM ortalamasını son saat ve son hafta kurallarıyla aynı satırlarda karşılaştırdık. Her veri kümesi için ayrı model eğitildi.
+
+| Saatlik hedef | Test büyüklüğü | Son saat | Öğrenen yöntemlerden öne çıkan sonuç |
+|---|---:|---|---|
+| [Caltech bağlantı durumu](reports/faz2/acn.json) | 418.660 | F1 0,730405 | XGBoost F1 0,730378, hibrit Brier 0,01081 |
+| [Shenzhen bölge doluluk oranı](reports/faz2/urban.json) | 184.800 | MAE 0,01733 | Random Forest RMSE 0,03852 |
+| [Norveç lokasyon başına bağlı araç](reports/faz2/norway.json) | 7.320 | MAE 0,7545 | Doğrusal regresyon RMSE 1,3227 |
+
+Caltech’te XGBoost 78 geçişi doğru tahmin etti, durumun sabit kaldığı 109 örnekte yeni hata yaptı. Son saate göre F1 farkının eşlenmiş %95 blok aralığı −0,00140 ile 0,00129 arasında. Son saatin Brier puanı 0,01286. Regresyonda son saat iki veri kümesinde en düşük MAE’yi sağladı. RMSE değerleri ise sırasıyla 0,04385 ve 1,5671 olduğu için büyük hatalara duyarlı bir uygulamada tablodaki öğrenen yöntemler tercih edilebilir.
+
+![Caltech’te son değere göre düzeltilen ve yeni oluşan hatalar](reports/figures/faz2_changes.png)
+
+## Çalıştırma
+
+Python 3.12 ve macOS üzerinde XGBoost için libomp gerekir. Aşağıdaki komutları proje kökünden çalıştırın. Birincil deney için internet bağlantısı gerekmez. Ham verinin konumu aşağıda belirtilmiştir.
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-python -m ipykernel install --user --name ev-doluluk --display-name "Python (EV Doluluk)"
+python -m pip install -r requirements-faz2.txt
+python -m pytest tests -q
+python -m src.faz2.train
+python -m src.verify_results
+python -m src.figures_faz2
+python -m src.faz2.demo --dataset acn
+python -m src.faz2.demo --dataset urban --row 87799
+python -m src.faz2.demo --dataset norway --row 4449
 ```
+
+Yalnız ACN verisi varsa eğitim komutuna `--datasets acn` ekleyin ve yalnız ACN demosunu çalıştırın. Tam eğitimden sonra macOS üzerinde `./Demo.command` üç görevi birlikte gösterir. Demo geçmiş test saatlerini yeniden hesaplar. Canlı şarj servisine bağlanmaz. Model ağırlıklarını, tekil tahminleri ve ham dosyaları Git dışında tutuyoruz.
+
+- [Hata ayrıştırması ve %95 aralıklar](reports/faz2/acn_diagnostics.json) için 5.000 eşlenmiş çekim, tohum 2026 ve tüm noktaları birlikte tutan 168 saatlik bloklar kullanıldı. Son kısmi blok korundu. Farkın yönü model eksi son saattir. Geçiş bilgisi yalnız sonuçları açıklamak için kullanılır.
+- [Ay ve nokta bazlı sonuçlar](reports/faz2/acn_slices.tsv) anonim sıra numarası kullanır. Kayıtlı dolu örneği olmayan kesitlerde F1 ve duyarlılık boş bırakıldı.
+- İsteğe bağlı `python -m src.context_check` önceki saatin arşiv havasını [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) üzerinden indirir ve UrbanEV fiyatlarıyla ayrı ayrı [ek XGBoost sınaması](reports/faz2/context.json) yapar. Kullanılan hava kopyasının özeti kaydedilir. Sağlayıcı arşivi sonradan değişebilir.
+- [Araştırma eki](reports/research/README.md) dersin üç veri kümesinden ayrı bir protokoldür. Caltech ve Palo Alto için 15, 60, 180 ve 360 dakika ileri tahmin, koşullu olasılık, kapsama duyarlılığı ve eşlenmiş haftalık yeniden eğitim içerir. Bu deneyin Caltech test büyüklüğü 418.330’dur. Tüm ufuklar aynı bölmede kalmalıdır. Ham verisiz sayısal denetim için `python -m src.research.audit` çalışır.
+
+Kapsam sınırlıdır. Kayıt yokluğu fiziksel boşluğu kanıtlamaz. Test aralığının bir kısmı önceki keşiflerde görüldü. UrbanEV sağlayıcısının temizleme işlemlerinin canlı kullanımda aynen yinelenebileceği doğrulanmadı. Tek koşu sonuçlarından eğitimler arası belirsizlik çıkarılamaz. Kodlama, kaynak incelemesi ve yazımda üretken yapay zekâ desteği kullanılmıştır.
 
 ## Veri
 
@@ -23,7 +54,9 @@ Ham veri repoda yok (`data/raw/` git dışı).
 
 Veri setlerinin alanları, tarih aralıkları ve lisansları `data/VERI_SETLERI.md` içinde.
 
-## Çalıştırma
+## Faz 1 keşif defterleri
+
+Eski defter ortamı için `requirements.txt` dosyasını ayrı bir sanal ortamda kullanın. Faz 2 deneylerinin kurulumu yukarıdadır.
 
 Notebook'lar sırayla:
 
@@ -53,11 +86,11 @@ python -m pytest tests -q
 
 Haftalık plan `ROADMAP.md`, yapılanlar `yapilanlar.md` içinde.
 
-## Caltech test karşılaştırması
+## Ön çalışma, 17 Aralık Caltech karşılaştırması
 
 [17 Aralık 2026: gerçek test sonuçları, hata sayıları ve yeniden çalıştırma](reports/caltech-faz2-sonuclari.md).
 
-Ham ACN dosyaları yerindeyken repo kökünden:
+Bu önceki orman ayarları ve girdileri ortak beş model deneyinden farklıdır. Ham ACN dosyaları yerindeyken repo kökünden çalıştırın.
 
 ```bash
 python -m src.evaluate_caltech
