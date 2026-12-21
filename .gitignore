@@ -61,3 +61,7 @@ logs/
 
 # yerel not dosyaları
 .ortak/
+
+# Faz 2 yerel tahminler ve kişisel teslim dosyaları
+*.npz
+rapor/
