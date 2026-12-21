@@ -5,12 +5,17 @@ Komutları proje kökünde, bağımlılıkları kurulu Python ortamında çalı�
 ```bash
 python -m pytest tests/test_faz2_pipeline.py -q
 python -m src.faz2.train
+python -m src.verify_results --check-raw
 python -m src.faz2.demo --dataset acn
 python -m src.faz2.demo --dataset urban --row 87799
 python -m src.faz2.demo --dataset norway
 ```
 
 Tek görev için eğitime `--datasets acn` eklenebilir. Demo yerel ham dosyaları ve eğitimin ürettiği modelleri kullanır. Yalnız kendi ürettiğiniz güvenilir joblib dosyalarını açın. Satır verilmezse demo ACN için hibritin doğru ve yanlış tahmin ettiği ilk gözlenmiş değişimleri, regresyonda son değerle hibrit arasındaki en büyük mutlak hata farklarını iki yönde gösterir. Bu örnekler ortalama başarının temsili değildir.
+
+Tam denetim, doğrulamada dolu sınıfının F1 değerini her farklı skor için doğrudan sayarak eşik seçimini yeniden yapar. Yedi tahmin yöntemi, üç görev ve iki değerlendirme bölümündeki 42 sonuç satırı kontrol edilir. `--check-raw` ayrıca ham dosyalardan saat, kimlik, hedef ve iki referansı yeniden kurar. Doğrusal model ile ağın ölçeklerini eğitim bölümünden doğrular. Doğrusal tahminleri 64 bitlik sütun toplamlarıyla bağımsız hesaplayarak kayıtlı tahminlerle karşılaştırır. Bu seçenek yerel eğitimin ürettiği güvenilir model dosyalarını gerektirir.
+
+Yeniden indirilen dosyaların deneydeki kopyalarla bayt düzeyinde aynı olup olmadığını depo kökünde `shasum -a 256 -c src/faz2/VERI.sha256` ile kontrol edebilirsiniz. Dosya 14 ACN, bir Norveç ve altı UrbanEV girdisi içerir. İki UrbanEV istasyon envanteri yalnız `python -m src.urban_capacity` için gereklidir. Hava arşivi özeti ayrıca `reports/faz2/context.json` içinde kayıtlıdır. Sağlayıcı üst verisinin değişmesi de dosya özetini değiştirebilir.
 
 ## Hedef ve bölmeler
 
@@ -22,7 +27,7 @@ Her satır bir hedef saati t ve bir birimdir. Tahmin t−1 gözlemi alındıktan
 | urban | Shenzhen, 275 bölge, saatlik dolu nokta sayısı / charge_count | Çin yerel 08.09–31.12.2022 / Ocak 2023 / Şubat 2023 |
 | norway | ASK, BAR, BOD, OSL_S ve TRO_R için bağlı oturum sayısı | Oslo yerel Ocak–Eylül 2019 / Ekim–Kasım 2019 / 01.12.2019–30.01.2020 |
 
-ACN'de Mart–Ekim 2020 hedefleri dışarıda kalır. Kasım başı gecikmeleri ekim sonundaki kayıt yokluğunu sıfır olarak taşır. Kayıtsız ya da devre dışı noktalar gözlenen boşluklardan ayrıştırılamaz. UrbanEV dağıtıcının temizlediği saatlik tabloyu kullanır. Kaynak temizliğinin gerçek zamanlı yapılabildiği varsayılmamalıdır. Norveç'te ortak gözlem aralığını kapsayan beş lokasyon seçilmiştir. Dataset1 içindeki bu 25.312 oturumdan 31'i eksik, belirsiz veya geçersiz zaman nedeniyle elenmiştir. Avrupa/Oslo saatleri UTC'ye çevrilir, bağlantı ve ayrılışlar yukarı yuvarlanır, kümülatif net giriş sayılır. ACN ve Norveç'te 168 saatlik gecikme yaz saati geçişlerinde aynı yerel saate denk gelmeyebilir.
+ACN'de Mart–Ekim 2020 hedefleri dışarıda kalır. Kasım başı gecikmeleri ekim sonundaki kayıt yokluğunu sıfır olarak taşır. Kayıtsız ya da devre dışı noktalar gözlenen boşluklardan ayrıştırılamaz. UrbanEV dağıtıcının temizlediği saatlik tabloyu kullanır. Kaynak temizliğinin gerçek zamanlı yapılabildiği varsayılmamalıdır. Norveç'te saat başındaki eşzamanlı bağlı oturum sayısı, bağlı araç sayısının bir göstergesidir. Bu veriyle tekil araç veya soket sayısı doğrulanamaz. Ortak gözlem aralığını kapsayan beş lokasyon seçilmiştir. 25–31 Aralık 2018 yalnızca geçmiş pencere için kullanılır. Dataset1 içindeki bu 25.312 oturumdan 31'i eksik, belirsiz veya geçersiz zaman nedeniyle elenmiştir. Avrupa/Oslo saatleri UTC'ye çevrilir, bağlantı ve ayrılışlar yukarı yuvarlanır, kümülatif net giriş sayılır. ACN ve Norveç'te 168 saatlik gecikme yaz saati geçişlerinde aynı yerel saate denk gelmeyebilir.
 
 ## Model sözleşmesi
 
@@ -39,4 +44,4 @@ ACN'de Mart–Ekim 2020 hedefleri dışarıda kalır. Kasım başı gecikmeleri 
 
 `reports/faz2/{acn,urban,norway}.json` bölme boyutlarını, sürümleri, epok kayıplarını, eşikleri ve tüm satırlar üzerinden hesaplanan metrikleri içerir. `positive` hedefi sıfırdan büyük satır sayısıdır. Yerel `*_val.npz` ve `*_test.npz` dosyalarında `hour` ve `id` eksenleri, `y` ve yedi tahmin matrisi bulunur. Satır sırası saat, sonra birimdir. Saatler ACN ve Norveç için UTC, UrbanEV için Çin yerel saatidir. Modeller ve satır düzeyindeki dosyalar Git dışında kalır.
 
-İlk yerel çalıştırmada önceki hafta referansı kayıtlı ayrımlardaki lag168 sütunundan eğitim sonrasında eklendi. Kaydedilen süre bu ek hesaplamayı içermez. Güncel komut iki referansı birlikte üretir. Mac üzerinde doğrusal modelde matris çarpımı uyarıları görüldüğünden 1.023.345 doğrulama ve test satırında katsayılarla doğrudan çarpım toplamı ayrıca denetlendi. Kaydedilen doğrusal tahminlerle en büyük mutlak fark 0,00000431'in altındaydı. Bütün kayıtlı tahminler sonludur.
+İlk yerel çalıştırmada önceki hafta referansı kayıtlı ayrımlardaki lag168 sütunundan eğitim sonrasında eklendi. Kaydedilen süre bu ek hesaplamayı içermez. Güncel komut iki referansı birlikte üretir. Mac üzerinde doğrusal modelde matris çarpımı uyarıları görüldüğünden 1.023.345 doğrulama ve test satırında katsayılarla doğrudan çarpım toplamı ayrıca denetlendi. Ham veriden yeniden hesaplanan 64 bitlik sütun toplamları ile kaydedilen doğrusal tahminler arasındaki en büyük mutlak fark 0,00000591’in altında kaldı. Bütün kayıtlı tahminler sonludur.

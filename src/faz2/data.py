@@ -34,19 +34,32 @@ def norway(raw):
     local = pd.date_range("2018-12-25", "2020-01-31", inclusive="left",
                           freq="h", tz="Europe/Oslo")
     panel = counts[NORWAY_LOCATIONS].reindex(local.tz_convert("UTC"), method="ffill")
-    part = np.select([local.year == 2020, local.month < 10, local.month < 12],
-                     ["test", "train", "val"], default="test")
+    # Aralık 2018 yalnızca 168 saat geçmiş sağlar. Test Aralık 2019'da başlar.
+    part = np.select([local < "2019-01-01", local < "2019-10-01", local < "2019-12-01"],
+                     ["history", "train", "val"], default="test")
     return panel, part, local
 
 
 def load_panel(name, raw=Path("data/raw")):
     if name == "acn":
         sessions = load_data.load_caltech_sessions(raw / "acn")
+        quality = load_data.session_quality_report(sessions)
+        issues = {key: count for key, count in quality.items()
+                  if not key.startswith("n_") and count}
+        if issues:
+            raise ValueError(f"ACN oturumları geçersiz: {issues}")
         panel = load_data.build_occupancy_matrix(sessions)
         return panel, split.assign_split(panel.index).to_numpy(), panel.index.tz_convert("America/Los_Angeles")
     if name == "urban":
         tables = urbanev.load_zone_tables(raw / "UrbanEVDataset")
-        panel = urbanev.occupancy_ratio(tables["occupancy"], tables["zones"])
+        # Dryad'ın ilk sürümünde occupancy.csv oran içeriyordu.
+        occupancy = tables["occupancy"]
+        if occupancy.max().max() <= 1:
+            raise ValueError("UrbanEV için dolu nokta sayısı içeren sürüm gerekli. "
+                             "Oran dosyası kapasiteye yeniden bölünemez.")
+        panel = urbanev.occupancy_ratio(occupancy, tables["zones"])
+        if panel.max().max() > 1:
+            raise ValueError("UrbanEV dolu nokta sayısı kapasiteyi aşıyor")
         return panel, urbanev.assign_split(panel.index).to_numpy(), panel.index
     if name == "norway":
         return norway(raw)
@@ -55,8 +68,12 @@ def load_panel(name, raw=Path("data/raw")):
 
 def features(panel, local):
     """Hedef t, son gözlem t−1. Her birim için sıra t−24,…,t−1."""
+    if len(panel) <= LAGS:
+        raise ValueError("En az 168 geçmiş saat ve bir hedef saat gerekli")
     if not panel.index.equals(pd.date_range(panel.index[0], periods=len(panel), freq="h")):
         raise ValueError("Saatlik ızgara kesintisiz olmalı")
+    if not panel.columns.is_unique or panel.columns.hasnans:
+        raise ValueError("Birim kimlikleri eksiksiz ve benzersiz olmalı")
     v = panel.to_numpy(dtype=np.float32)
     if not np.isfinite(v).all() or v.min() < 0:
         raise ValueError("Eksik veya negatif ölçüm")

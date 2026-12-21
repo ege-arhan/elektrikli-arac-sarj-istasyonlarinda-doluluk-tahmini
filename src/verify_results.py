@@ -1,4 +1,5 @@
 """Bağımsız metrik hesabı, eşlenmiş hafta örneklemesi ve hata kesitleri."""
+import argparse
 import json
 from pathlib import Path
 import numpy as np
@@ -26,9 +27,64 @@ def bootstrap(y, pred, probability):
             total((y-probability)**2)/total(np.ones_like(y, dtype=int)))
 
 
+def validation_cutoff(y, probability):
+    """Her farklı skorda dolu F1'ini doğrudan say, eşitlikte küçük eşiği al."""
+    scores, codes = np.unique(probability.ravel(), return_inverse=True)
+    tp = np.bincount(codes, weights=y.ravel())[::-1].cumsum()[::-1]
+    positives = np.bincount(codes)[::-1].cumsum()[::-1]
+    return scores[np.argmax(2*tp/(positives+y.sum()))]
+
+
+def verify_raw(key):
+    """Bölme sınırlarındaki gecikmeler dahil, kayıtlı eksenleri ve hedefleri denetle."""
+    import joblib
+    from scipy.special import expit
+    from src.faz2.data import LAGS, features, load_panel
+    panel, part, local = load_panel(key)
+    x, _, targets = features(panel, local)
+    # Sadece yerel eğitimden gelen güvenilir model dosyasını kullan.
+    saved = joblib.load(ROOT/f"{key}.joblib")
+    linear, scale = saved["models"]["linear"], saved["scale"]
+    scaler, estimator = linear[0], linear[1]
+    in_train = part[LAGS:] == "train"
+    train = x[in_train].reshape(-1, x.shape[-1])
+    mean, variance = train.mean(axis=0, dtype=float), train.var(axis=0, dtype=float)
+    np.testing.assert_allclose(scaler.mean_, mean, atol=1e-10)
+    np.testing.assert_allclose(scaler.var_, variance, atol=1e-10)
+    np.testing.assert_allclose(scale["center"], mean.astype("f"))
+    np.testing.assert_allclose(scale["spread"], np.sqrt(variance).clip(1e-6).astype("f"))
+    np.testing.assert_allclose(scale["mean"], targets[in_train].mean())
+    np.testing.assert_allclose(scale["sd"], targets[in_train].std())
+    max_error = 0.0
+    for fold in ("val", "test"):
+        mask = (part == fold) & (np.arange(len(part)) >= LAGS)
+        with np.load(ROOT/f"{key}_{fold}.npz") as d:
+            times = [stamp.isoformat() for stamp in panel.index[mask]]
+            np.testing.assert_array_equal(times, d["hour"])
+            np.testing.assert_array_equal(panel.columns.astype(str).to_numpy(), d["id"])
+            for field, lag in (("y", 0), ("persistence", 1), ("prev_week", LAGS)):
+                expected = panel.shift(lag).loc[mask].to_numpy(dtype=np.float32)
+                np.testing.assert_array_equal(expected, d[field])
+            # Matris çarpımı kullanmadan, her sütunu ayrı çarpıp topla.
+            inputs = x[mask[LAGS:]].astype(float)
+            normalized = (inputs - scaler.mean_) / scaler.scale_
+            linear_sum = (normalized * estimator.coef_.ravel()).sum(axis=-1) + estimator.intercept_
+            expected = expit(linear_sum) if key == "acn" else linear_sum
+            expected = np.clip(expected, 0, None if key == "norway" else 1)
+            np.testing.assert_allclose(expected, d["linear"], rtol=0, atol=1e-5)
+            max_error = max(max_error, float(np.abs(expected - d["linear"]).max()))
+    print(f"{key}: ham veri ve eğitim ölçeği doğrulandı, en büyük doğrusal fark {max_error:.8g}")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-raw", action="store_true",
+                        help="Ham veri, referans, eğitim ölçeği ve doğrusal model çıktısını denetle")
+    args = parser.parse_args()
     out, rows, checked = {}, [], 0
     for key in ['acn', 'urban', 'norway']:
+        if args.check_raw:
+            verify_raw(key)
         result = json.loads((ROOT/f'{key}.json').read_text())
         for fold in ('val', 'test'):
             d = np.load(ROOT/f'{key}_{fold}.npz')
@@ -41,11 +97,16 @@ def main():
                 y = y.astype(bool)
                 last = d['persistence'].astype(bool)
                 base = bootstrap(y, last, last.astype(float))
+            models = {"persistence", "prev_week", "linear", "rf", "xgb", "bilstm", "hybrid"}
+            assert set(result["metrics"][fold]) == models
             for model, ref in result['metrics'][fold].items():
                 p = d[model].astype(float)
                 assert np.isfinite(p).all()
                 mse = ((y-p)**2).mean()
                 if key == 'acn':
+                    if fold == "val":
+                        expected = .5 if model in ("persistence", "prev_week") else validation_cutoff(y, p)
+                        assert ref["threshold"] == expected, f"{model} doğrulama eşiği tutarsız"
                     assert ref['threshold'] == result['metrics']['val'][model]['threshold']
                     pred = p >= ref['threshold']
                     scores = dict(**classification(y,pred), brier=mse)
