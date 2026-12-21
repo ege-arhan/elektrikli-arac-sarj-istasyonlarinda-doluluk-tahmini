@@ -35,3 +35,15 @@ def test_holiday_and_weekend_and_academic_break():
     assert out.loc[idx[3], "is_weekend_local"] == 0
     assert "hour_local" in out.columns
     assert "day_of_week_local" in out.columns
+
+
+def test_time_column_matches_index_across_clock_change():
+    utc = pd.to_datetime(["2020-03-08 09:00:00", "2020-03-08 10:00:00"], utc=True)
+    frame = pd.DataFrame({"time": utc}, index=[42, 7])
+    result = add_calendar_features(frame, ts_col="time")
+    expected = add_calendar_features(frame.set_index("time"))
+    assert result["hour_local"].tolist() == [1, 3]
+    assert result.index.equals(frame.index)
+    pd.testing.assert_frame_equal(
+        result.drop(columns="time").reset_index(drop=True), expected.reset_index(drop=True)
+    )

@@ -68,7 +68,7 @@ def add_calendar_features(
         local = out.index.tz_convert(local_tz) if out.index.tz is not None else out.index.tz_localize("UTC").tz_convert(local_tz)
         local = pd.DatetimeIndex(local)
     else:
-        local = _local_timestamps(out[ts_col], local_tz)
+        local = pd.DatetimeIndex(_local_timestamps(out[ts_col], local_tz))
 
     out["hour_local"] = local.hour
     out["day_of_week_local"] = local.dayofweek
